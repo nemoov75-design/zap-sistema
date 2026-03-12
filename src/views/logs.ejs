@@ -1,0 +1,125 @@
+<%- include('partials/header') %>
+<%- include('partials/sidebar') %>
+
+<main class="flex-grow-1 p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-terminal text-success me-2"></i>Logs em Tempo Real</h4>
+    <div class="d-flex gap-2">
+      <div class="form-check form-switch mt-1 me-2">
+        <input class="form-check-input" type="checkbox" id="autoScroll" checked>
+        <label class="form-check-label" for="autoScroll">Auto-scroll</label>
+      </div>
+      <button class="btn btn-sm btn-outline-danger" onclick="clearLogs()">
+        <i class="bi bi-trash me-1"></i>Limpar Logs
+      </button>
+    </div>
+  </div>
+
+  <!-- Terminal de logs -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      <div id="log-container"
+           style="background:#1e1e2e; border-radius:8px; height:600px; overflow-y:auto; padding:16px; font-family:'Courier New',monospace; font-size:13px;">
+
+        <!-- Logs históricos -->
+        <% logs.slice().reverse().forEach(log => { %>
+          <div class="log-line mb-1" data-level="<%= log.level %>">
+            <span class="text-muted">[<%= new Date(log.created_at).toLocaleString('pt-BR') %>]</span>
+            <span class="log-badge log-<%= log.level %>">
+              [<%= log.level.toUpperCase() %>]
+            </span>
+            <span class="log-msg"><%= log.message %></span>
+          </div>
+        <% }) %>
+
+        <% if (logs.length === 0) { %>
+          <div class="text-muted">Nenhum log registrado ainda. Conecte o WhatsApp para começar.</div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-muted small mt-2">
+    <i class="bi bi-info-circle me-1"></i>
+    Mostrando últimos 200 logs. Logs em tempo real via WebSocket.
+    Total na tela: <span id="log-count"><%= logs.length %></span>
+  </div>
+</main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/main.js"></script>
+
+<style>
+  .log-line { word-break: break-word; }
+  .log-badge { font-weight: bold; margin: 0 6px; }
+  .log-info    { color: #89b4fa; }
+  .log-success { color: #a6e3a1; }
+  .log-warn    { color: #f9e2af; }
+  .log-error   { color: #f38ba8; }
+  .log-msg     { color: #cdd6f4; }
+</style>
+
+<script>
+  const logContainer = document.getElementById('log-container');
+  const autoScroll   = document.getElementById('autoScroll');
+  let logCount       = <%= logs.length %>;
+
+  // Mapa de cor para cada nível
+  const levelColors = {
+    info:    'log-info',
+    success: 'log-success',
+    warn:    'log-warn',
+    error:   'log-error'
+  };
+
+  // Recebe novo log via Socket.IO
+  socket.on('log:new', function(data) {
+    appendLog(data);
+  });
+
+  function appendLog(data) {
+    const div  = document.createElement('div');
+    div.className = 'log-line mb-1';
+    div.setAttribute('data-level', data.level);
+
+    const time  = new Date(data.time || new Date()).toLocaleString('pt-BR');
+    const color = levelColors[data.level] || 'log-info';
+
+    div.innerHTML = `
+      <span class="text-muted">[${time}]</span>
+      <span class="log-badge ${color}">[${data.level.toUpperCase()}]</span>
+      <span class="log-msg">${escHtml(data.message)}</span>
+    `;
+
+    logContainer.appendChild(div);
+    logCount++;
+    document.getElementById('log-count').textContent = logCount;
+
+    // Remove logs antigos se passar de 500 no DOM
+    while (logContainer.children.length > 500) {
+      logContainer.removeChild(logContainer.firstChild);
+    }
+
+    // Auto-scroll para o fim
+    if (autoScroll.checked) {
+      logContainer.scrollTop = logContainer.scrollHeight;
+    }
+  }
+
+  // Limpa logs via AJAX
+  async function clearLogs() {
+    if (!confirm('Limpar todos os logs?')) return;
+    await fetch('/logs/clear', { method: 'POST' });
+    logContainer.innerHTML = '<div class="text-muted">Logs limpos.</div>';
+    logCount = 0;
+    document.getElementById('log-count').textContent = 0;
+  }
+
+  // Scroll para o fim ao carregar a página
+  logContainer.scrollTop = logContainer.scrollHeight;
+</script>
+</body>
+</html>

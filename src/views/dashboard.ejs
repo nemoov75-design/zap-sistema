@@ -1,0 +1,196 @@
+<%- include('partials/header') %>
+<%- include('partials/sidebar') %>
+
+<main class="flex-grow-1 p-4">
+  <h4 class="fw-bold mb-4"><i class="bi bi-speedometer2 text-success me-2"></i>Dashboard</h4>
+
+  <!-- Cards de status e estatísticas -->
+  <div class="row g-3 mb-4">
+    <!-- Status do WhatsApp -->
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="text-muted small mb-1">Status do Bot</p>
+              <h5 id="dash-status" class="fw-bold mb-0">--</h5>
+              <small id="dash-number" class="text-muted"></small>
+            </div>
+            <div class="rounded-circle p-2 bg-success bg-opacity-10">
+              <i class="bi bi-robot text-success fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mensagens recebidas hoje -->
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="text-muted small mb-1">Recebidas Hoje</p>
+              <h3 class="fw-bold mb-0" id="dash-in"><%= stats.messages_in %></h3>
+            </div>
+            <div class="rounded-circle p-2 bg-primary bg-opacity-10">
+              <i class="bi bi-envelope-arrow-down text-primary fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Respostas automáticas enviadas hoje -->
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="text-muted small mb-1">Respostas Auto Hoje</p>
+              <h3 class="fw-bold mb-0" id="dash-out"><%= stats.messages_out %></h3>
+            </div>
+            <div class="rounded-circle p-2 bg-warning bg-opacity-10">
+              <i class="bi bi-lightning-charge text-warning fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Atalho rápido para conexão -->
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100 bg-success text-white">
+        <div class="card-body d-flex flex-column justify-content-center align-items-center text-center">
+          <i class="bi bi-qr-code-scan fs-2 mb-2"></i>
+          <a href="/connection" class="text-white fw-semibold stretched-link text-decoration-none">
+            Gerenciar Conexão
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Histórico de mensagens -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+      <h6 class="mb-0 fw-bold">
+        <i class="bi bi-clock-history text-success me-2"></i>Últimas 50 Mensagens Recebidas
+      </h6>
+      <span class="badge bg-secondary" id="msg-count"><%= messages.length %></span>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small" id="messages-table">
+          <thead class="table-light">
+            <tr>
+              <th>De</th>
+              <th>Mensagem</th>
+              <th>Tipo</th>
+              <th>Auto-Resposta</th>
+              <th>Recebido em</th>
+            </tr>
+          </thead>
+          <tbody id="messages-tbody">
+            <% messages.forEach(msg => { %>
+              <tr>
+                <td>
+                  <strong><%= msg.from_name || msg.from_number %></strong><br>
+                  <small class="text-muted"><%= msg.from_number %></small>
+                </td>
+                <td style="max-width:280px;">
+                  <span class="text-truncate d-block" style="max-width:280px;" title="<%= msg.body %>">
+                    <%= msg.body.substring(0, 80) %><%= msg.body.length > 80 ? '...' : '' %>
+                  </span>
+                </td>
+                <td>
+                  <% if (msg.is_group) { %>
+                    <span class="badge bg-info text-dark"><i class="bi bi-people me-1"></i>Grupo</span>
+                  <% } else { %>
+                    <span class="badge bg-secondary"><i class="bi bi-person me-1"></i>Privado</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (msg.auto_replied) { %>
+                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Sim</span>
+                  <% } else { %>
+                    <span class="badge bg-light text-muted">Não</span>
+                  <% } %>
+                </td>
+                <td class="text-muted">
+                  <%= new Date(msg.received_at).toLocaleString('pt-BR') %>
+                </td>
+              </tr>
+            <% }) %>
+            <% if (messages.length === 0) { %>
+              <tr>
+                <td colspan="5" class="text-center text-muted py-4">
+                  <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                  Nenhuma mensagem recebida ainda.
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+</div><!-- fim d-flex -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/main.js"></script>
+<script>
+  // Atualiza tabela ao receber nova mensagem
+  socket.on('message:new', function(msg) {
+    const tbody = document.getElementById('messages-tbody');
+
+    // Remove linha vazia se existir
+    const emptyRow = tbody.querySelector('td[colspan]');
+    if (emptyRow) emptyRow.closest('tr').remove();
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <strong>${escHtml(msg.from_name || msg.from_number)}</strong><br>
+        <small class="text-muted">${escHtml(msg.from_number)}</small>
+      </td>
+      <td style="max-width:280px;">
+        <span class="text-truncate d-block" style="max-width:280px;">
+          ${escHtml(msg.body.substring(0, 80))}${msg.body.length > 80 ? '...' : ''}
+        </span>
+      </td>
+      <td>
+        ${msg.is_group
+          ? '<span class="badge bg-info text-dark"><i class="bi bi-people me-1"></i>Grupo</span>'
+          : '<span class="badge bg-secondary"><i class="bi bi-person me-1"></i>Privado</span>'}
+      </td>
+      <td>
+        ${msg.auto_replied
+          ? '<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Sim</span>'
+          : '<span class="badge bg-light text-muted">Não</span>'}
+      </td>
+      <td class="text-muted">${new Date(msg.received_at).toLocaleString('pt-BR')}</td>
+    `;
+
+    // Insere no topo
+    tbody.insertBefore(tr, tbody.firstChild);
+
+    // Limita a 50 linhas
+    while (tbody.rows.length > 50) tbody.deleteRow(tbody.rows.length - 1);
+
+    // Atualiza contador
+    document.getElementById('msg-count').textContent = tbody.rows.length;
+  });
+
+  // Atualiza estatísticas ao receber evento
+  socket.on('stat:update', function() {
+    fetch('/api/status').then(r => r.json()).then(data => {
+      // Recarrega stats sem refresh
+    });
+  });
+</script>
+</body>
+</html>

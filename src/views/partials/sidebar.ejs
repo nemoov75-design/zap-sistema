@@ -1,0 +1,45 @@
+<!-- Sidebar -->
+<nav id="sidebar" class="bg-dark text-white p-3 d-flex flex-column" style="width:240px;min-height:calc(100vh - 56px);position:sticky;top:56px;">
+  <ul class="nav flex-column gap-1">
+    <li class="nav-item">
+      <a href="/" class="nav-link text-white d-flex align-items-center gap-2 rounded px-3 py-2
+        <%= title === 'Dashboard' ? 'bg-success' : 'hover-green' %>">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="/connection" class="nav-link text-white d-flex align-items-center gap-2 rounded px-3 py-2
+        <%= title === 'Conexão WhatsApp' ? 'bg-success' : 'hover-green' %>">
+        <i class="bi bi-qr-code-scan"></i> Conexão WhatsApp
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="/conversations" class="nav-link text-white d-flex align-items-center gap-2 rounded px-3 py-2
+        <%= title === 'Conversas' ? 'bg-success' : 'hover-green' %>">
+        <i class="bi bi-chat-dots"></i> Conversas
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="/rules" class="nav-link text-white d-flex align-items-center gap-2 rounded px-3 py-2
+        <%= title === 'Regras Automáticas' ? 'bg-success' : 'hover-green' %>">
+        <i class="bi bi-lightning-charge"></i> Respostas Automáticas
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="/send" class="nav-link text-white d-flex align-items-center gap-2 rounded px-3 py-2
+        <%= title === 'Envio Manual' ? 'bg-success' : 'hover-green' %>">
+        <i class="bi bi-send"></i> Envio Manual
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="/logs" class="nav-link text-white d-flex align-items-center gap-2 rounded px-3 py-2
+        <%= title === 'Logs em Tempo Real' ? 'bg-success' : 'hover-green' %>">
+        <i class="bi bi-terminal"></i> Logs
+      </a>
+    </li>
+  </ul>
+
+  <div class="mt-auto pt-3 border-top border-secondary small text-muted text-center">
+    ZapAuto v1.0<br>by <span class="text-success">whatsapp-web.js</span>
+  </div>
+</nav>

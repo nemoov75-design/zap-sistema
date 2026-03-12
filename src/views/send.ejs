@@ -1,0 +1,106 @@
+<%- include('partials/header') %>
+<%- include('partials/sidebar') %>
+
+<main class="flex-grow-1 p-4">
+  <h4 class="fw-bold mb-4"><i class="bi bi-send text-success me-2"></i>Envio Manual</h4>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+          <% if (flash) { %>
+            <div class="alert alert-<%= flash.type %> alert-dismissible fade show">
+              <%= flash.msg %>
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          <% } %>
+
+          <form method="POST" action="/send">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">
+                Número de Destino
+                <small class="text-muted fw-normal">(formato internacional)</small>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                <input type="text" class="form-control" name="number"
+                       placeholder="+5511999999999" required
+                       pattern="^\+?[0-9\s\-]{8,20}$">
+              </div>
+              <div class="form-text">
+                Exemplo: <code>+5511999999999</code> ou <code>5511999999999</code>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Mensagem</label>
+              <textarea class="form-control" name="message" rows="5"
+                        placeholder="Digite sua mensagem... 😊" required></textarea>
+              <div class="form-text">Suporte a emojis e quebras de linha.</div>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100 fw-semibold" id="sendBtn">
+              <i class="bi bi-send me-2"></i>Enviar Mensagem
+            </button>
+          </form>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">
+            <i class="bi bi-info-circle text-success me-2"></i>Instruções
+          </h6>
+          <ul class="list-unstyled">
+            <li class="mb-2">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>
+              O número deve estar no formato internacional com código do país
+            </li>
+            <li class="mb-2">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>
+              Brasil: <code>+55 (DDD) Número</code>
+            </li>
+            <li class="mb-2">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>
+              Celular BR: <code>+5511987654321</code>
+            </li>
+            <li class="mb-2">
+              <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+              O WhatsApp precisa estar conectado para enviar
+            </li>
+            <li class="mb-2">
+              <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+              O número de destino deve ter uma conta WhatsApp ativa
+            </li>
+          </ul>
+
+          <div class="alert alert-warning small mt-3 mb-0">
+            <i class="bi bi-shield-exclamation me-1"></i>
+            <strong>Evite spam!</strong> O envio de muitas mensagens em curto período
+            pode resultar em banimento do número pelo WhatsApp.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/main.js"></script>
+<script>
+  // Previne duplo clique no botão de enviar
+  document.querySelector('form').addEventListener('submit', function() {
+    const btn = document.getElementById('sendBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Enviando...';
+  });
+</script>
+</body>
+</html>
